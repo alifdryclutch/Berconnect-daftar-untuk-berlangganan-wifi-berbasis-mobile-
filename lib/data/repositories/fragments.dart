@@ -5,7 +5,7 @@ const userF =
     '''
 id email nama noWa role
 pelanggan {
-  kode alamatJalan rt rw kelurahan patokan odp port router statusVerifikasiLokasi
+  kode alamatJalan rt rw kelurahan patokan latitude longitude odp port router statusVerifikasiLokasi
   statusJaringan jatuhTempo berhentiPada sisaHari
   paket { $paketF } paketBerikutnya { $paketF }
 }
@@ -23,7 +23,7 @@ const teknisiF = 'userId nama noWa sektor status rating';
 const tiketF =
     '''
 id nomor jenis jenisKendala deskripsi status
-pelanggan { userId kode nama noWa alamat patokan odp port }
+pelanggan { userId kode nama noWa alamat patokan latitude longitude odp port }
 teknisi { $teknisiF }
 jenisTindakan catatanPerbaikan fotoRedamanUrl fotoPerangkatUrl
 material { nama jumlah satuan }
@@ -40,11 +40,11 @@ paketTujuan { $paketF }
 
 // ---------- khusus admin ----------
 const pelangganRingkasF =
-    'userId kode nama noWa alamat patokan odp port statusJaringan';
+    'userId kode nama noWa alamat patokan latitude longitude odp port statusJaringan';
 
 const pelangganDataF =
     '''
-userId kode alamatJalan rt rw kelurahan patokan odp port router serialNumber statusVerifikasiLokasi
+userId kode alamatJalan rt rw kelurahan patokan latitude longitude odp port router serialNumber statusVerifikasiLokasi
 statusJaringan jatuhTempo berhentiPada sisaHari
 paket { $paketF } paketBerikutnya { $paketF }
 ''';
@@ -58,7 +58,7 @@ pelanggan { $pelangganRingkasF }
 const tiketAdminF =
     '''
 id nomor jenis jenisKendala deskripsi status
-pelanggan { userId nama alamat patokan }
+pelanggan { userId nama alamat patokan latitude longitude }
 teknisi { $teknisiF }
 jenisTindakan catatanPerbaikan fotoRedamanUrl fotoPerangkatUrl
 material { nama jumlah satuan }

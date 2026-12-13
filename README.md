@@ -70,6 +70,7 @@ Kembalikan dengan **Kembali ke tanggal asli**.
   subscription `notifikasiBaru` (WebSocket): selama aplikasi terbuka muncul banner dan badge
   langsung bertambah. Saat aplikasi tertutup, notifikasi tersimpan dan terlihat saat dibuka lagi
   (push ke HP yang aplikasinya tertutup di Android butuh FCM, jadi sengaja tidak dipakai).
-- Tombol "Gunakan lokasi GPS" pada mockup belum dibuat (butuh izin lokasi).
+- **Titik GPS**: tombol "Gunakan lokasi saya" di form Daftar & Edit Profil (paket `geolocator`,
+  izin lokasi Android). Tombol "Buka Peta" teknisi menuju titik GPS bila ada, jika tidak, ke alamat.
 - Lupa password memakai **OTP 6 digit lewat email**. Isi Gmail App Password di `backend/.env`
   (lihat `backend/.env.example`); sebelum diisi, kode OTP ada di log backend.

@@ -6,6 +6,8 @@ import '../../core/api/api_client.dart';
 import '../../core/widgets/feedback.dart';
 import '../../data/repositories/pelanggan_repository.dart';
 
+export '../../core/widgets/lokasi_gps.dart' show bukaPeta;
+
 /// Buka WhatsApp ke nomor tertentu (format 08xx / 628xx).
 Future<void> bukaWhatsApp(String nomor, {String pesan = ''}) async {
   var n = nomor.replaceAll(RegExp(r'[^0-9]'), '');
@@ -40,15 +42,5 @@ class TombolHubungiAdmin extends StatelessWidget {
       icon: const Icon(Icons.support_agent),
       label: Text(label),
     );
-  }
-}
-
-/// Buka Google Maps ke alamat pelanggan ("Buka Peta", mockup 05 & 25).
-Future<void> bukaPeta(String alamat) async {
-  final uri = Uri.parse(
-    'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(alamat)}',
-  );
-  if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-    tampilError('Tidak dapat membuka peta.');
   }
 }

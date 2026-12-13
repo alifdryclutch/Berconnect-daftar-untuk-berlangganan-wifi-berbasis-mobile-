@@ -6,6 +6,7 @@ import '../../core/base_controller.dart';
 import '../../core/format.dart';
 import '../../core/session.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/lokasi_gps.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/pelanggan_repository.dart';
@@ -26,6 +27,8 @@ class RegisterController extends BaseController {
   final paketList = <Paket>[].obs;
   final paketId = RxnInt();
   final setuju = false.obs;
+  final titik = Rxn<TitikGps>();
+  final mencariLokasi = false.obs;
   final sembunyi = true.obs;
 
   @override
@@ -55,6 +58,10 @@ class RegisterController extends BaseController {
         'rw': rw.text.trim(),
         'kelurahan': kelurahan.text.trim(),
         'patokan': patokan.text.trim(),
+        if (titik.value != null) ...{
+          'latitude': titik.value!.lat,
+          'longitude': titik.value!.lng,
+        },
         'paketId': paketId.value,
         'setujuSyarat': true,
       }),
@@ -215,6 +222,7 @@ class RegisterPage extends GetView<RegisterController> {
                   validator: (v) => wajibDiisi(v, 'Patokan'),
                 ),
               ),
+              PilihLokasiGps(titik: c.titik, mencari: c.mencariLokasi),
               Obx(
                 () => Kolom(
                   label: 'Password',

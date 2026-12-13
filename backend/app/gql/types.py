@@ -112,6 +112,8 @@ class PelangganRingkasType:
     no_wa: str | None
     alamat: str
     patokan: str
+    latitude: float | None
+    longitude: float | None
     odp: str | None
     port: int | None
     status_jaringan: StatusJaringan
@@ -121,7 +123,8 @@ class PelangganRingkasType:
         return cls(
             user_id=p.user_id, kode=p.kode, nama=p.user.nama, no_wa=p.user.no_wa,
             alamat=f"{p.alamat_jalan}, RT {p.rt}/RW {p.rw}, {p.kelurahan}",
-            patokan=p.patokan, odp=p.odp, port=p.port, status_jaringan=p.status_jaringan,
+            patokan=p.patokan, latitude=p.latitude, longitude=p.longitude,
+            odp=p.odp, port=p.port, status_jaringan=p.status_jaringan,
         )
 
 

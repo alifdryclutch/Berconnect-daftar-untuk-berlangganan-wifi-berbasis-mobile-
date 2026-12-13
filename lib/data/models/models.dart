@@ -1,4 +1,5 @@
 import '../../core/format.dart';
+import 'titik_gps.dart';
 
 T? _opt<T>(dynamic j, T Function(Map<String, dynamic>) f) =>
     j == null ? null : f(j as Map<String, dynamic>);
@@ -41,6 +42,8 @@ class Pelanggan {
       rw = j['rw'],
       kelurahan = j['kelurahan'],
       patokan = j['patokan'],
+      latitude = (j['latitude'] as num?)?.toDouble(),
+      longitude = (j['longitude'] as num?)?.toDouble(),
       odp = j['odp'],
       port = j['port'],
       router = j['router'],
@@ -60,6 +63,9 @@ class Pelanggan {
   final String rw;
   final String kelurahan;
   final String patokan;
+  final double? latitude;
+  final double? longitude;
+  TitikGps? get titik => TitikGps.dari(latitude, longitude);
   final String? odp;
   final int? port;
   final String? router;
@@ -204,6 +210,8 @@ class Tiket {
       portPelanggan = (j['pelanggan'] as Map)['port'],
       alamat = (j['pelanggan'] as Map)['alamat'],
       patokan = (j['pelanggan'] as Map)['patokan'],
+      latitude = ((j['pelanggan'] as Map)['latitude'] as num?)?.toDouble(),
+      longitude = ((j['pelanggan'] as Map)['longitude'] as num?)?.toDouble(),
       teknisi = _opt(j['teknisi'], Teknisi.fromJson),
       jenisTindakan = j['jenisTindakan'],
       catatanPerbaikan = j['catatanPerbaikan'],
@@ -231,6 +239,9 @@ class Tiket {
   final int? portPelanggan;
   final String alamat;
   final String patokan;
+  final double? latitude;
+  final double? longitude;
+  TitikGps? get titik => TitikGps.dari(latitude, longitude);
   final Teknisi? teknisi;
   final String? jenisTindakan;
   final String? catatanPerbaikan;

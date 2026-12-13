@@ -130,8 +130,10 @@ class TiketTeknisiPage extends GetView<TiketTeknisiController> {
                       children: [
                         Expanded(
                           child: OutlinedButton.icon(
-                            onPressed: () =>
-                                bukaPeta('${t.alamat} ${t.patokan}'),
+                            onPressed: () => bukaPeta(
+                              '${t.alamat} ${t.patokan}',
+                              titik: t.titik,
+                            ),
                             icon: const Icon(Icons.place_outlined),
                             label: const Text('Buka Peta'),
                           ),

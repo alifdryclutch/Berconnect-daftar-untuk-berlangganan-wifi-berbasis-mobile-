@@ -6,7 +6,7 @@ from sqlalchemy import case, extract, func, select
 
 from app.core.clock import add_months, today
 from app.core.security import hash_password
-from app.gql.auth import _cek_rt_rw, _normalisasi_email, _normalisasi_wa, _wajib
+from app.gql.auth import _cek_koordinat, _cek_rt_rw, _normalisasi_email, _normalisasi_wa, _wajib
 from app.gql.context import AppError, get_db, require_user
 from app.gql.tiket import TERBUKA, _nomor_tiket, _teknisi_aktif
 from app.gql.types import (
@@ -229,10 +229,9 @@ async def admin_update_pelanggan(
         p.kelurahan = _wajib(input.kelurahan, "Kelurahan")
     if input.patokan is not None:
         p.patokan = _wajib(input.patokan, "Patokan")
-    if input.latitude is not None:
-        p.latitude = input.latitude
-    if input.longitude is not None:
-        p.longitude = input.longitude
+    if input.latitude is not None or input.longitude is not None:
+        _cek_koordinat(input.latitude, input.longitude)
+        p.latitude, p.longitude = input.latitude, input.longitude
     for f in ("odp", "router", "serial_number"):
         v = getattr(input, f)
         if v is not None:

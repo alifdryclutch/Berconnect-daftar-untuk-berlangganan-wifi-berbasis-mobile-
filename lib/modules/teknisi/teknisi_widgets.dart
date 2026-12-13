@@ -153,7 +153,8 @@ class KartuTiketTeknisi extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(42),
                     ),
-                    onPressed: () => bukaPeta('${t.alamat} ${t.patokan}'),
+                    onPressed: () =>
+                        bukaPeta('${t.alamat} ${t.patokan}', titik: t.titik),
                     icon: const Icon(Icons.place_outlined, size: 18),
                     label: const Text('Buka Peta'),
                   ),

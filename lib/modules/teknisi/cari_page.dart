@@ -259,7 +259,10 @@ class _KartuPelangganTeknis extends StatelessWidget {
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(44),
                   ),
-                  onPressed: () => bukaPeta('${d.alamatLengkap} ${d.patokan}'),
+                  onPressed: () => bukaPeta(
+                    '${d.alamatLengkap} ${d.patokan}',
+                    titik: d.titik,
+                  ),
                   icon: const Icon(Icons.place_outlined, size: 18),
                   label: const Text('Buka Map'),
                 ),

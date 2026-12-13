@@ -58,6 +58,16 @@ def _cek_password_baru(password: str, konfirmasi: str) -> None:
         raise AppError("Konfirmasi password tidak sama.")
 
 
+def _cek_koordinat(lat: float | None, lng: float | None) -> None:
+    """Titik GPS: diisi berpasangan dan dalam rentang yang wajar."""
+    if lat is None and lng is None:
+        return
+    if lat is None or lng is None:
+        raise AppError("Titik GPS tidak lengkap. Ambil ulang lokasi.")
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+        raise AppError("Titik GPS tidak valid. Ambil ulang lokasi.")
+
+
 def _cek_rt_rw(rt: str, rw: str) -> tuple[str, str]:
     rt, rw = rt.strip(), rw.strip()
     if not _RT_RW_RE.match(rt) or not _RT_RW_RE.match(rw):
@@ -139,6 +149,7 @@ async def register(info: strawberry.Info, input: RegisterInput) -> AuthPayload:
     if paket is None or not paket.aktif:
         raise AppError("Paket tidak tersedia.")
 
+    _cek_koordinat(input.latitude, input.longitude)
     nomor = await db.scalar(select(kode_pelanggan_seq.next_value()))
     user = User(
         email=email,
@@ -253,10 +264,9 @@ async def update_profil(info: strawberry.Info, input: UpdateProfilInput) -> User
             p.kelurahan = _wajib(input.kelurahan, "Kelurahan")
         if input.patokan is not None:
             p.patokan = _wajib(input.patokan, "Patokan")
-        if input.latitude is not None:
-            p.latitude = input.latitude
-        if input.longitude is not None:
-            p.longitude = input.longitude
+        if input.latitude is not None or input.longitude is not None:
+            _cek_koordinat(input.latitude, input.longitude)
+            p.latitude, p.longitude = input.latitude, input.longitude
 
         after = (p.alamat_jalan, p.rt, p.rw, p.kelurahan, p.patokan, p.latitude, p.longitude)
         if after != before:

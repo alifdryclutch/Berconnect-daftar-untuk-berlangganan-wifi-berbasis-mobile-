@@ -5,6 +5,7 @@ import '../../../app/theme.dart';
 import '../../../core/base_controller.dart';
 import '../../../core/session.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/lokasi_gps.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../data/repositories/auth_repository.dart';
 
@@ -32,6 +33,9 @@ class EditProfilController extends BaseController {
     text: session.user.value!.pelanggan?.patokan,
   );
 
+  late final titik = Rxn<TitikGps>(session.user.value!.pelanggan?.titik);
+  final mencariLokasi = false.obs;
+
   bool get pelanggan => session.user.value!.pelanggan != null;
 
   Future<void> simpan() async {
@@ -46,6 +50,10 @@ class EditProfilController extends BaseController {
           'rw': rw.text.trim(),
           'kelurahan': kelurahan.text.trim(),
           'patokan': patokan.text.trim(),
+          if (titik.value != null) ...{
+            'latitude': titik.value!.lat,
+            'longitude': titik.value!.lng,
+          },
         },
       }),
       pesanSukses: 'Perubahan disimpan.',
@@ -163,6 +171,7 @@ class EditProfilPage extends GetView<EditProfilController> {
                   validator: (v) => wajibDiisi(v, 'Patokan'),
                 ),
               ),
+              PilihLokasiGps(titik: c.titik, mencari: c.mencariLokasi),
               Kolom(
                 label: 'ODP / Port (diisi teknisi)',
                 child: TextFormField(

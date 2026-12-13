@@ -22,7 +22,8 @@ def _kirim_sync(ke: str, subjek: str, teks: str, html: str) -> None:
     msg.add_alternative(html, subtype="html")
     with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=15) as s:
         s.starttls()
-        s.login(settings.smtp_user, settings.smtp_password)
+        # App Password Google tampil "xxxx xxxx xxxx xxxx"; spasinya bukan bagian password.
+        s.login(settings.smtp_user, settings.smtp_password.replace(" ", ""))
         s.send_message(msg)
 
 
