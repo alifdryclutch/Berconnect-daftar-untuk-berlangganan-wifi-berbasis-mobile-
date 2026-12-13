@@ -24,6 +24,7 @@ from app.gql.context import AppError, get_db, require_user
 from app.gql.types import AuthPayload, UserType
 from app.models import OtpReset, Paket, Pelanggan, Pengaturan, User, kode_pelanggan_seq
 from app.models.enums import Role, StatusVerifikasiLokasi
+from app.services import batas_login
 from app.services.email import kirim_email
 
 log = logging.getLogger("uvicorn.error")
@@ -181,9 +182,15 @@ async def register(info: strawberry.Info, input: RegisterInput) -> AuthPayload:
 async def login(info: strawberry.Info, email: str, password: str) -> AuthPayload:
     """Login bersama 3 peran — peran mengikuti akun (mockup 09)."""
     db = get_db(info)
-    user = await db.scalar(select(User).where(func.lower(User.email) == email.strip().lower()))
+    kunci = email.strip().lower()
+    sisa = batas_login.sisa_kunci_detik(kunci)
+    if sisa > 0:
+        raise AppError(f"Terlalu banyak percobaan login. Coba lagi dalam {-(-sisa // 60)} menit.")
+    user = await db.scalar(select(User).where(func.lower(User.email) == kunci))
     if user is None or not verify_password(password, user.password_hash):
+        batas_login.catat_gagal(kunci)
         raise AppError("Email atau password salah.")
+    batas_login.reset(kunci)
     if not user.is_active:
         raise AppError("Akun dinonaktifkan. Hubungi admin.")
     return _auth_payload(user)

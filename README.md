@@ -87,18 +87,21 @@ chmod 600 .env
 |---|---|
 | `JWT_SECRET` | String acak panjang, buat dengan `openssl rand -hex 32`. **Jangan** pakai nilai dev. |
 | `ADMIN_PASSWORD` | Password admin yang kuat (min. 12 karakter, campuran). |
-| `SEED_DEMO` | `false` (tidak membuat teknisi & pelanggan demo) |
-| `MODE_DEMO` | `false` (admin tidak bisa mengubah tanggal simulasi) |
+| `SEED_DEMO`, `MODE_DEMO` | Tidak perlu diubah: `compose.prod.yaml` selalu memaksa keduanya `false`. |
 | `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Tetap diisi agar OTP lupa password terkirim. |
 
 Catatan:
 - Akun admin (`ADMIN_EMAIL` / `ADMIN_PASSWORD`) **hanya dibuat saat database masih kosong**.
   Mengubah `ADMIN_PASSWORD` sesudahnya tidak mengganti password admin yang sudah ada;
   ganti lewat menu Ubah Password di aplikasi.
+- Server production **menolak menyala** kalau `JWT_SECRET` masih bawaan/kurang dari 32 karakter
+  atau `ADMIN_PASSWORD` masih `admin12345`/kurang dari 10 karakter (lihat `docker compose -f compose.prod.yaml logs api`).
+- Keamanan production (otomatis karena `MODE_DEMO=false`): halaman GraphiQL di `/graphql`,
+  introspection, dan `/docs` dimatikan; login dikunci 5 menit setelah 5 kali salah password
+  (`LOGIN_MAKS_PERCOBAAN`, `LOGIN_KUNCI_MENIT`).
 - Mengganti `JWT_SECRET` membuat semua sesi login lama tidak berlaku (pengguna login ulang).
 - `compose.yaml` (dev) dan `compose.prod.yaml` membaca **file `backend/.env` yang sama**.
-  Setelah diubah ke nilai production, stack dev juga ikut memakai nilai tersebut
-  (mis. Mode Demo mati).
+  Mode Demo dan akun demo tetap aktif di dev karena hanya dimatikan di `compose.prod.yaml`.
 - `compose.prod.yaml` memakai nama proyek `berconnect-prod`, sehingga database production
   **terpisah** dari database dev (volume `berconnect-prod_pgdata`).
 

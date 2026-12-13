@@ -33,6 +33,10 @@ services:
         required: false
     environment:
       DATABASE_URL: postgresql+asyncpg://berconnect:berconnect@db:5432/berconnect
+      # Dipaksa di sini (menimpa backend/.env yang dipakai bersama dev):
+      # tanpa akun demo, tanpa tanggal simulasi, GraphiQL/introspection/docs mati.
+      MODE_DEMO: "false"
+      SEED_DEMO: "false"
     depends_on:
       db:
         condition: service_healthy

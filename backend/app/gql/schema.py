@@ -4,8 +4,10 @@ from collections.abc import AsyncGenerator
 
 import strawberry
 from graphql import GraphQLError
-from strawberry.extensions import MaskErrors
+from graphql.validation import NoSchemaIntrospectionCustomRule
+from strawberry.extensions import AddValidationRules, MaskErrors
 
+from app.core.config import settings
 from app.gql.context import AppError
 from app.gql import admin, auth, konten, paket, pengajuan, sistem, tagihan
 from app.gql import tiket as tiket_mod
@@ -167,6 +169,10 @@ schema = Schema(
     query=Query,
     mutation=Mutation,
     subscription=Subscription,
-    extensions=[MaskErrors(should_mask_error=_error_internal,
-                           error_message="Terjadi kesalahan pada server. Coba lagi nanti.")],
+    extensions=[
+        MaskErrors(should_mask_error=_error_internal,
+                   error_message="Terjadi kesalahan pada server. Coba lagi nanti."),
+        # Production: daftar query/mutation tidak bisa diintip lewat introspection.
+        *([] if settings.mode_demo else [AddValidationRules([NoSchemaIntrospectionCustomRule])]),
+    ],
 )

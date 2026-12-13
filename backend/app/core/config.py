@@ -5,7 +5,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str = "postgresql+asyncpg://berconnect:berconnect@localhost:5432/berconnect"
-    jwt_secret: str = "dev-secret-ganti-di-production"
+    jwt_secret: str = "dev-secret-ganti-di-production"  # = JWT_SECRET_BAWAAN
     jwt_expire_minutes: int = 60 * 24 * 7  # 7 hari
     reset_token_expire_minutes: int = 30
     timezone: str = "Asia/Jakarta"
@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     otp_maks_percobaan: int = 5
     otp_jeda_kirim_ulang_detik: int = 60
 
+    # Batas login: setelah N kali salah password, email dikunci selama M menit
+    login_maks_percobaan: int = 5
+    login_kunci_menit: int = 5
+
     # ---- Aturan bisnis (PERBAIKAN_MOCKUP.md 1.3) — DISETUJUI 1 Des 2026 ----
     tagihan_terbit_hari_sebelum: int = 7     # #1 tagihan terbit H-7
     grace_verifikasi_hari: int = 2           # #3 bukti menunggu verifikasi: isolir ditunda maks 2 hari
@@ -45,4 +49,24 @@ class Settings(BaseSettings):
     laporan_edit_jam: int = 24               # teknisi boleh mengoreksi laporan s.d. 24 jam setelah selesai
 
 
+JWT_SECRET_BAWAAN = "dev-secret-ganti-di-production"
+
 settings = Settings()
+
+
+def cek_production(s: Settings) -> None:
+    """Production (MODE_DEMO=false) wajib memakai JWT_SECRET acak dan ADMIN_PASSWORD kuat;
+    kalau tidak, server menolak menyala.
+    JWT_SECRET bawaan diketahui publik -> siapa pun bisa membuat token admin palsu."""
+    if s.mode_demo:
+        return
+    if s.jwt_secret == JWT_SECRET_BAWAAN or len(s.jwt_secret) < 32:
+        raise RuntimeError(
+            "JWT_SECRET masih bawaan/terlalu pendek. Isi backend/.env dengan nilai acak "
+            "(mis. `openssl rand -hex 32`) sebelum menjalankan production (MODE_DEMO=false)."
+        )
+    if s.admin_password == "admin12345" or len(s.admin_password) < 10:
+        raise RuntimeError(
+            "ADMIN_PASSWORD masih bawaan/terlalu pendek. Isi backend/.env dengan password kuat "
+            "sebelum menjalankan production (MODE_DEMO=false)."
+        )
