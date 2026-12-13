@@ -1,0 +1,8 @@
+# Tes kontrak berbagi 'tanggal simulasi' di server -> jalankan file tes berurutan.
+concurrency: 1
+
+tags:
+  backend:
+    # Butuh backend berjalan (docker compose up -d)
+  layar:
+    # Membuat tangkapan layar: flutter test --tags layar --update-goldens
