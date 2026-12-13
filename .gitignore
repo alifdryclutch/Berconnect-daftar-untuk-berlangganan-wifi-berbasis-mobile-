@@ -49,6 +49,9 @@ app.*.map.json
 
 # Backend (FastAPI)
 backend/.env
+
+# Rahasia production (TUNNEL_TOKEN) — jangan pernah di-commit
+/.env
 __pycache__/
 *.pyc
 .venv/

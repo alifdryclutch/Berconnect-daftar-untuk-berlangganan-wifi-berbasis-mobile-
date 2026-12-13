@@ -2,13 +2,16 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 
-/// Alamat backend. Bisa diganti saat run:
+/// Alamat backend. Bisa diganti saat run/build:
 ///   flutter run --dart-define=API_URL=http://192.168.1.10:8000
+/// Build release (APK) default ke server production lewat Cloudflare Tunnel.
 class AppConfig {
   static const _dariEnv = String.fromEnvironment('API_URL');
+  static const urlProduction = 'https://api.berconnect.my.id';
 
   static String get apiUrl {
     if (_dariEnv.isNotEmpty) return _dariEnv;
+    if (kReleaseMode) return urlProduction;
     // Emulator Android mengakses laptop lewat 10.0.2.2
     if (!kIsWeb && Platform.isAndroid) {
       return 'http://10.0.2.2:8000';

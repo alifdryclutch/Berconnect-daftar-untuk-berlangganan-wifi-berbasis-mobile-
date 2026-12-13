@@ -64,6 +64,85 @@ Admin → **Pengaturan → Pengaturan Aplikasi → Mode Demo → Atur Tanggal Si
 "hari ini" (memperagakan tagihan H-7, aturan H-3, dan isolir otomatis tanpa menunggu).
 Kembalikan dengan **Kembali ke tanggal asli**.
 
+## Deploy production (PC sendiri + Cloudflare Tunnel)
+
+Backend dijalankan di PC (Fedora + Docker) dan dibuka ke internet lewat Cloudflare Tunnel
+di **https://api.berconnect.my.id**. Tidak ada port yang dibuka di router/PC: database tidak
+punya port keluar, dan API hanya bisa dicapai lewat tunnel (Public hostname
+`api.berconnect.my.id` → `http://api:8000`).
+
+### 1. Isi token tunnel (`.env` di folder proyek)
+
+```bash
+cp .env.example .env
+nano .env        # isi TUNNEL_TOKEN=<token dari dashboard Cloudflare>
+chmod 600 .env
+```
+
+`.env` dan `backend/.env` sudah ada di `.gitignore`, jadi tidak akan ter-push.
+
+### 2. Atur `backend/.env` untuk production
+
+| Variabel | Nilai production |
+|---|---|
+| `JWT_SECRET` | String acak panjang, buat dengan `openssl rand -hex 32`. **Jangan** pakai nilai dev. |
+| `ADMIN_PASSWORD` | Password admin yang kuat (min. 12 karakter, campuran). |
+| `SEED_DEMO` | `false` (tidak membuat teknisi & pelanggan demo) |
+| `MODE_DEMO` | `false` (admin tidak bisa mengubah tanggal simulasi) |
+| `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Tetap diisi agar OTP lupa password terkirim. |
+
+Catatan:
+- Akun admin (`ADMIN_EMAIL` / `ADMIN_PASSWORD`) **hanya dibuat saat database masih kosong**.
+  Mengubah `ADMIN_PASSWORD` sesudahnya tidak mengganti password admin yang sudah ada;
+  ganti lewat menu Ubah Password di aplikasi.
+- Mengganti `JWT_SECRET` membuat semua sesi login lama tidak berlaku (pengguna login ulang).
+- `compose.yaml` (dev) dan `compose.prod.yaml` membaca **file `backend/.env` yang sama**.
+  Setelah diubah ke nilai production, stack dev juga ikut memakai nilai tersebut
+  (mis. Mode Demo mati).
+- `compose.prod.yaml` memakai nama proyek `berconnect-prod`, sehingga database production
+  **terpisah** dari database dev (volume `berconnect-prod_pgdata`).
+
+### 3. Jalankan
+
+```bash
+docker compose -f compose.prod.yaml up -d --build
+docker compose -f compose.prod.yaml ps
+```
+
+Semua service memakai `restart: unless-stopped`, jadi ikut menyala lagi setelah PC restart
+(selama service Docker aktif: `sudo systemctl enable --now docker`).
+
+Memperbarui backend setelah ada perubahan kode:
+
+```bash
+docker compose -f compose.prod.yaml up -d --build api
+```
+
+### 4. Cek log & koneksi
+
+```bash
+docker compose -f compose.prod.yaml logs -f tunnel   # cari "Registered tunnel connection"
+docker compose -f compose.prod.yaml logs -f api
+curl -s https://api.berconnect.my.id/graphql -H 'content-type: application/json' \
+  -d '{"query":"{__typename}"}'                     # harus: {"data":{"__typename":"Query"}}
+```
+
+### 5. Build APK release
+
+Build release otomatis memakai `https://api.berconnect.my.id` (lihat `lib/app/config.dart`;
+mode debug tetap ke `10.0.2.2` / `127.0.0.1`).
+
+```bash
+flutter build apk --release
+# hasil: build/app/outputs/flutter-apk/app-release.apk
+```
+
+Server lain bisa dipakai tanpa ubah kode:
+`flutter build apk --release --dart-define=API_URL=https://alamat-lain`.
+
+APK release saat ini masih ditandatangani dengan **debug key** (`android/app/build.gradle.kts`):
+cukup untuk dipasang manual/demo, tetapi untuk Play Store perlu keystore sendiri.
+
 ## Catatan
 
 - **Tanpa Firebase/Supabase.** Notifikasi dikirim real-time dari server sendiri lewat GraphQL
